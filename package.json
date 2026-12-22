@@ -1,0 +1,36 @@
+{
+  "name": "desqoo-cad-studio-lite-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.49.1",
+    "lucide-react": "^0.475.0",
+    "opencascade.js": "^2.0.0-beta.b5ff984",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "replicad": "^0.20.5",
+    "replicad-opencascadejs": "^0.20.2",
+    "three": "^0.172.0",
+    "zustand": "^5.0.3"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.0.8",
+    "@testing-library/react": "^16.2.0",
+    "@types/react": "^18.3.18",
+    "@types/react-dom": "^18.3.5",
+    "@types/three": "^0.172.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "jsdom": "^26.0.0",
+    "tailwindcss": "^4.0.8",
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.6"
+  }
+}
