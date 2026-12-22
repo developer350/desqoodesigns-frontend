@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import {
+  API_BASE_URL,
   TOKEN_STORAGE_KEY,
   ApiError,
   apiRequest,
@@ -71,7 +72,7 @@ describe('Backend REST Auth Migration', () => {
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
-    expect(url).toBe('/api/v1/projects');
+    expect(url).toBe(`${API_BASE_URL}/api/v1/projects`);
     const headers = new Headers(init.headers);
     expect(headers.get('Authorization')).toBe('Bearer jwt-token-1');
   });
@@ -100,7 +101,7 @@ describe('Backend REST Auth Migration', () => {
     await useAuthStore.getState().initialize();
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(fetchMock.mock.calls[0]?.[0]).toBe('/api/v1/auth/me');
+    expect(fetchMock.mock.calls[0]?.[0]).toBe(`${API_BASE_URL}/api/v1/auth/me`);
     const state = useAuthStore.getState();
     expect(state.user).toEqual(mockUser);
     expect(state.profile).toEqual(mockProfile);
@@ -143,7 +144,7 @@ describe('Backend REST Auth Migration', () => {
     expect(getStoredToken()).toBe('signup-jwt');
     expect(useAuthStore.getState().user).toEqual(mockUser);
     expect(useAuthStore.getState().profile).toEqual(mockProfile);
-    expect(fetchMock.mock.calls[0]?.[0]).toBe('/api/v1/auth/signup');
+    expect(fetchMock.mock.calls[0]?.[0]).toBe(`${API_BASE_URL}/api/v1/auth/signup`);
   });
 
   it('useAuthStore.signIn stores token and sets user/profile, and signOut clears them', async () => {
@@ -158,7 +159,7 @@ describe('Backend REST Auth Migration', () => {
     await useAuthStore.getState().signIn('engineer@desqoo.dev', 'secret123');
     expect(getStoredToken()).toBe('signin-jwt');
     expect(useAuthStore.getState().user).toEqual(mockUser);
-    expect(fetchMock.mock.calls[0]?.[0]).toBe('/api/v1/auth/signin');
+    expect(fetchMock.mock.calls[0]?.[0]).toBe(`${API_BASE_URL}/api/v1/auth/signin`);
 
     stepFileCache.set('file-1', {
       filename: 'part.step',
@@ -182,7 +183,7 @@ describe('Backend REST Auth Migration', () => {
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
-    expect(url).toBe('/api/v1/storage/upload?token=tok123');
+    expect(url).toBe(`${API_BASE_URL}/api/v1/storage/upload?token=tok123`);
     expect(init.method).toBe('PUT');
     expect((init.headers as Record<string, string>)['Content-Type']).toBe('application/step');
   });

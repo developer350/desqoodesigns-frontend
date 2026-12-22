@@ -58,17 +58,21 @@ let fullOcPromise: Promise<FullOcInstance> | null = null;
 async function getFullOpenCascade(): Promise<FullOcInstance> {
   if (!fullOcPromise) {
     fullOcPromise = (async () => {
-      const [{ default: initOpenCascade }, { default: ocFullJS }, { default: ocFullWasmUrl }] =
-        await Promise.all([
-          import('opencascade.js/dist/index.js'),
-          import('opencascade.js/dist/opencascade.full.js'),
-          import('opencascade.js/dist/opencascade.full.wasm?url'),
-        ]);
-      const oc = await initOpenCascade({
-        mainJS: ocFullJS,
-        mainWasm: ocFullWasmUrl,
+      const [{ default: initOcModule }, { default: ocFullWasmUrl }] = await Promise.all([
+        import('opencascade.js/dist/opencascade.full.js'),
+        import('opencascade.js/dist/opencascade.full.wasm?url'),
+      ]);
+      const initFn = initOcModule as unknown as (opts: {
+        locateFile: (path: string) => string;
+      }) => Promise<FullOcInstance>;
+      return initFn({
+        locateFile(path: string) {
+          if (path.endsWith('.wasm')) {
+            return ocFullWasmUrl;
+          }
+          return path;
+        },
       });
-      return oc as unknown as FullOcInstance;
     })();
   }
   return fullOcPromise;
