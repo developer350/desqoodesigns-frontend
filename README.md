@@ -14,7 +14,7 @@ Browser-based 3D CAD workspace built with **React**, **TypeScript**, **Vite**, *
   - Uniform scaling via `replicad_single.wasm` (`gp_Trsf` / `BRepBuilderAPI_Transform_2`).
   - Non-uniform scaling via lazy-loaded `opencascade.full.wasm` (`gp_GTrsf` / `BRepBuilderAPI_GTransform_2`).
 - **STEP & STL Export**: Export verified modified B-Rep geometry as `.step` or export the tessellated 3D mesh as binary `.stl`.
-- **Optional Cloud Projects**: Sign in or create an account via the backend API (`/api/v1/auth/*`) to save projects, version history, and `.step` files.
+- **Optional Cloud Projects**: Sign in or create an account via the Fastify backend REST API (`/api/v1/auth/*`, `/api/v1/profile`, `/api/v1/projects/*`) to save projects, version history, and `.step` files.
 
 ---
 
@@ -46,11 +46,10 @@ cp .env.example .env
 ```
 
 ```env
-# Backend API base URL (leave empty in dev to use Vite /api proxy to http://localhost:3001)
 VITE_API_BASE_URL=
 ```
 
-In production, set `VITE_API_BASE_URL` to your deployed backend URL (e.g. `https://api.yourdomain.com`, with no trailing slash).
+- `VITE_API_BASE_URL`: Backend API base URL. Leave empty in dev to use the Vite `/api` proxy to `http://localhost:3001`; in production, set it to your deployed backend URL (e.g. `https://api.yourdomain.com`, with no trailing slash).
 
 ---
 
@@ -67,8 +66,10 @@ npm run preview      # Preview production dist/ locally
 
 ---
 
-## Production Deployment Notes
+## Production Deployment Notes (Vercel)
 
+- **Vercel Config (`vercel.json`)**: Includes SPA fallback rewrite (`/(.*) -> /index.html`) and sets `Content-Type: application/wasm` for `/assets/(.*).wasm`.
+- **Vercel Environment Variables**: Set `VITE_API_BASE_URL` in your Vercel project settings (Build Command: `npm run build`, Output Directory: `dist`).
 - **Pre-built output**: `dist/` contains `index.html`, JS/CSS bundles, `replicad_single-*.wasm` (~10.8 MB), and `opencascade.full-*.wasm` (~50.3 MB).
 - **Static hosting**: Serve `dist/` with SPA fallback (`index.html`) on Vercel, Netlify, Render Static Site, or Nginx. Ensure `.wasm` files are served with `Content-Type: application/wasm`.
 - **File size limit**: Because `opencascade.full-*.wasm` is ~50.3 MB, avoid static hosts with a 25 MiB per-file limit (such as Cloudflare Pages) unless assets are hosted externally.

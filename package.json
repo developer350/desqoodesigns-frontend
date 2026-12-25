@@ -11,7 +11,6 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.49.1",
     "lucide-react": "^0.475.0",
     "opencascade.js": "2.0.0-beta.b5ff984",
     "react": "^18.3.1",

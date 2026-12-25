@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, act } from '@testing-library/react';
-import type { AuthUser } from '../src/services/authApi';
+import type { AuthUser } from '../src/types/api';
 import { AuthGuard } from '../src/features/auth/AuthGuard';
 import { AuthModal } from '../src/features/auth/AuthModal';
 import { AppHeader } from '../src/components/layout/AppHeader';

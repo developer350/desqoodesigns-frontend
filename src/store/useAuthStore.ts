@@ -1,14 +1,14 @@
 import { create } from 'zustand';
-import { ApiError } from '../services/apiClient';
 import {
-  authApi,
+  ApiError,
   clearStoredToken,
   getStoredToken,
   setStoredToken,
-  type AuthUser,
-} from '../services/authApi';
+} from '../services/apiClient';
+import { authApi } from '../services/authApi';
 import { projectsApi } from '../services/projectsApi';
 import { stepFileCache } from '../services/stepFileCache';
+import type { AuthUser } from '../types/api';
 import type { CadUnit } from '../types/cad';
 import type { Profile } from '../types/project';
 import { useCadStore } from './useCadStore';
@@ -82,15 +82,16 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   signIn: async (email, password) => {
     set({ loading: true, error: null });
     try {
-      const { accessToken, user, profile } = await authApi.signIn(email, password);
+      const res = await authApi.signIn(email, password);
       const prevUserId = get().user?.id ?? null;
-      if (prevUserId && prevUserId !== user.id) {
+      if (prevUserId && res.user && prevUserId !== res.user.id) {
         clearSessionData();
       }
-      setStoredToken(accessToken);
+
+      setStoredToken(res.accessToken);
       set({
-        user,
-        profile,
+        user: res.user,
+        profile: res.profile,
         loading: false,
         error: null,
       });
@@ -104,19 +105,28 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   signUp: async (email, password, fullName) => {
     set({ loading: true, error: null });
     try {
-      const { accessToken, user, profile } = await authApi.signUp(email, password, fullName);
-      const prevUserId = get().user?.id ?? null;
-      if (prevUserId && prevUserId !== user.id) {
-        clearSessionData();
+      const res = await authApi.signUp(email, password, fullName);
+
+      if (res.accessToken) {
+        const prevUserId = get().user?.id ?? null;
+        if (prevUserId && res.user && prevUserId !== res.user.id) {
+          clearSessionData();
+        }
+        setStoredToken(res.accessToken);
+        set({
+          user: res.user,
+          profile: res.profile,
+          loading: false,
+          error: null,
+        });
+      } else {
+        set({
+          loading: false,
+          error: null,
+        });
       }
-      setStoredToken(accessToken);
-      set({
-        user,
-        profile,
-        loading: false,
-        error: null,
-      });
-      return { needsConfirmation: false };
+
+      return { needsConfirmation: res.needsConfirmation };
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Sign up failed';
       set({ loading: false, error: message });

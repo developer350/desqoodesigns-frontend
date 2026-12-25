@@ -7,7 +7,8 @@ export function getStoredToken(): string | null {
     if (typeof localStorage === 'undefined') {
       return null;
     }
-    return localStorage.getItem(TOKEN_STORAGE_KEY);
+    const token = localStorage.getItem(TOKEN_STORAGE_KEY);
+    return token && token.trim().length > 0 ? token : null;
   } catch {
     return null;
   }
@@ -15,19 +16,21 @@ export function getStoredToken(): string | null {
 
 export function setStoredToken(token: string): void {
   try {
-    if (typeof localStorage !== 'undefined') {
-      localStorage.setItem(TOKEN_STORAGE_KEY, token);
+    if (typeof localStorage === 'undefined') {
+      return;
     }
+    localStorage.setItem(TOKEN_STORAGE_KEY, token);
   } catch {
-    // Ignore storage errors (e.g. private browsing restrictions)
+    // Ignore storage errors (e.g. private browsing / quota)
   }
 }
 
 export function clearStoredToken(): void {
   try {
-    if (typeof localStorage !== 'undefined') {
-      localStorage.removeItem(TOKEN_STORAGE_KEY);
+    if (typeof localStorage === 'undefined') {
+      return;
     }
+    localStorage.removeItem(TOKEN_STORAGE_KEY);
   } catch {
     // Ignore storage errors
   }
@@ -62,25 +65,15 @@ export function resolveApiUrl(pathOrUrl: string): string {
   return pathOrUrl;
 }
 
-function getAuthHeaders(): Record<string, string> {
-  const token = getStoredToken();
-  if (!token) {
-    return {};
-  }
-  return {
-    Authorization: `Bearer ${token}`,
-  };
-}
-
 export async function apiRequest<T>(
   path: string,
   options: RequestInit = {},
 ): Promise<T> {
-  const authHeaders = getAuthHeaders();
   const headers = new Headers(options.headers);
+  const token = getStoredToken();
 
-  for (const [key, value] of Object.entries(authHeaders)) {
-    headers.set(key, value);
+  if (token && !headers.has('Authorization')) {
+    headers.set('Authorization', `Bearer ${token}`);
   }
 
   if (options.body !== undefined && !headers.has('Content-Type')) {
@@ -93,6 +86,10 @@ export async function apiRequest<T>(
     ...options,
     headers,
   });
+
+  if (response.status === 401) {
+    clearStoredToken();
+  }
 
   if (response.status === 204) {
     return undefined as T;
@@ -109,9 +106,6 @@ export async function apiRequest<T>(
   }
 
   if (!response.ok) {
-    if (response.status === 401) {
-      clearStoredToken();
-    }
     const payload = parsed as Partial<ApiErrorPayload> | null;
     const code = payload?.error?.code ?? `HTTP_${response.status}`;
     const message =

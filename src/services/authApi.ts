@@ -1,34 +1,27 @@
+import type {
+  AuthMeResponse,
+  AuthSignInResponse,
+  AuthSignUpResponse,
+  AuthUser,
+} from '../types/api';
 import type { Profile } from '../types/project';
-import {
-  apiRequest,
-  clearStoredToken,
-  getStoredToken,
-  setStoredToken,
-} from './apiClient';
+import { apiRequest } from './apiClient';
 
-export { clearStoredToken, getStoredToken, setStoredToken };
-
-export interface AuthUser {
-  id: string;
-  email: string;
-  fullName?: string | null;
-}
-
-export interface AuthResponse {
-  accessToken: string;
-  user: AuthUser;
-  profile: Profile;
-}
-
-export interface MeResponse {
-  user: AuthUser;
-  profile: Profile;
+interface RawSignUpResponse {
+  accessToken: string | null;
+  needsConfirmation?: boolean;
+  user: AuthUser | null;
+  profile: Profile | null;
 }
 
 export const authApi = {
-  signUp(email: string, password: string, fullName?: string): Promise<AuthResponse> {
+  async signUp(
+    email: string,
+    password: string,
+    fullName?: string,
+  ): Promise<AuthSignUpResponse> {
     const trimmedName = fullName?.trim();
-    return apiRequest<AuthResponse>('/api/v1/auth/signup', {
+    const res = await apiRequest<RawSignUpResponse>('/api/v1/auth/signup', {
       method: 'POST',
       body: JSON.stringify({
         email,
@@ -36,16 +29,26 @@ export const authApi = {
         ...(trimmedName ? { fullName: trimmedName } : {}),
       }),
     });
+
+    const accessToken = res.accessToken ?? null;
+    const needsConfirmation = Boolean(res.needsConfirmation ?? !accessToken);
+
+    return {
+      accessToken,
+      needsConfirmation,
+      user: res.user ?? null,
+      profile: res.profile ?? null,
+    };
   },
 
-  signIn(email: string, password: string): Promise<AuthResponse> {
-    return apiRequest<AuthResponse>('/api/v1/auth/signin', {
+  signIn(email: string, password: string): Promise<AuthSignInResponse> {
+    return apiRequest<AuthSignInResponse>('/api/v1/auth/signin', {
       method: 'POST',
       body: JSON.stringify({ email, password }),
     });
   },
 
-  getMe(): Promise<MeResponse> {
-    return apiRequest<MeResponse>('/api/v1/auth/me');
+  getMe(): Promise<AuthMeResponse> {
+    return apiRequest<AuthMeResponse>('/api/v1/auth/me');
   },
 };

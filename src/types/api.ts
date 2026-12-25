@@ -1,6 +1,29 @@
 import type { CadUnit, ScaleMode } from './cad';
 import type { Profile, Project, ProjectVersion } from './project';
 
+export interface AuthUser {
+  id: string;
+  email: string | null;
+}
+
+export interface AuthSignUpResponse {
+  accessToken: string | null;
+  needsConfirmation: boolean;
+  user: AuthUser | null;
+  profile: Profile | null;
+}
+
+export interface AuthSignInResponse {
+  accessToken: string;
+  user: AuthUser;
+  profile: Profile;
+}
+
+export interface AuthMeResponse {
+  user: AuthUser;
+  profile: Profile;
+}
+
 export interface ApiErrorPayload {
   error: {
     code: string;
